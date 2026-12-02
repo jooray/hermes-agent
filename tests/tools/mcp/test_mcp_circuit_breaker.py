@@ -116,8 +116,8 @@ def test_error_envelope_responses_do_not_trip_breaker(monkeypatch, tmp_path):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
     from types import SimpleNamespace
-    from tools import mcp_tool
-    from tools.mcp_tool_handlers import _make_tool_handler
+    from tools.mcp import client as mcp_tool
+    from tools.mcp.handlers import _make_tool_handler
 
     async def _call_tool_domain_error(*a, **kw):
         # A healthy server reporting a domain failure via isError content.
@@ -150,8 +150,8 @@ def test_error_envelope_resets_prior_transport_streak(monkeypatch, tmp_path):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
     from types import SimpleNamespace
-    from tools import mcp_tool
-    from tools.mcp_tool_handlers import _make_tool_handler
+    from tools.mcp import client as mcp_tool
+    from tools.mcp.handlers import _make_tool_handler
 
     async def _call_tool_domain_error(*a, **kw):
         return SimpleNamespace(
