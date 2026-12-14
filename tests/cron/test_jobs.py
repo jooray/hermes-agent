@@ -926,7 +926,7 @@ class TestMarkJobRun:
         assert get_job(job["id"])["state"] == "scheduled"
 
 
-    def test_compute_next_run_raise_is_contained_and_persists(self, tmp_cron_dir, monkeypatch):
+    def test_compute_next_run_raise_is_contained_and_persists(self, hermes_home, monkeypatch):
         """Regression for the scheduler-resilience fix (PR #8290).
 
         A *raised* compute_next_run() (not just a None return) while advancing a
