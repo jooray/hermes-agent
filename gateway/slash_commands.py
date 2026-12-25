@@ -245,6 +245,14 @@ def _approved_text(choice: str, count: int, cards: list, include: Optional[list]
         "\n" + t("gateway.approve.kept_jobs", count=len(kept), names=", ".join(f'"{n}"' for n in kept)) if kept else "")
 
 
+def _yolo_shared_platform(source) -> bool:
+    """Whether ``approvals.yolo_shared_platforms`` (default empty) opts *source*'s platform into ``/yolo`` in
+    shared chats: for an operator whose groups hold only their own devices, sharing one session."""
+    from approval.context import _get_approval_config
+    platforms = _get_approval_config().get("yolo_shared_platforms")
+    return isinstance(platforms, list) and source.platform.value in platforms
+
+
 class GatewaySlashCommandsMixin(
     GatewayLoginCommandsMixin,
     GatewayModelCommandsMixin,
@@ -1292,7 +1300,7 @@ class GatewaySlashCommandsMixin(
                 return EphemeralReply(t("gateway.yolo.admin_only"))
             # The bypass is keyed by session, not sender: in a chat several people share, every
             # member would inherit it.
-            if not is_single_principal_session(
+            if not _yolo_shared_platform(event.source) and not is_single_principal_session(
                     event.source, group_sessions_per_user=getattr(self.config, "group_sessions_per_user", True),
                     thread_sessions_per_user=getattr(self.config, "thread_sessions_per_user", False)):
                 return EphemeralReply(t("gateway.yolo.shared_refused"))
